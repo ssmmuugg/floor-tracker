@@ -1,0 +1,46 @@
+name: Update tracker
+on:
+  workflow_dispatch:            # started by the Cloudflare clock, or by hand
+  push:
+    branches: [main]
+  schedule:                     # backup if the clock is off; GitHub often runs these late
+    - cron: '7,22,37,52 * * * 1-5'
+    - cron: '41 */3 * * 0,6'
+    - cron: '13 9 * * 0'        # weekly: save the session's history to the repository
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore downloaded records
+        uses: actions/cache@v4
+        with:
+          path: cache
+          key: records-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: records-
+      - name: Start from the saved history if nothing was restored
+        run: test -d cache/floor || tar -xzf history.tar.gz     # avoids hundreds of requests at once
+      - name: Fetch records and rebuild the data
+        run: python3 update.py
+      - name: Publish to Cloudflare
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
+      - name: Save history
+        if: github.event.schedule == '13 9 * * 0'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data-*.json site/log
+          git diff --cached --quiet || (git commit -m "Save session history" && git pull --rebase && git push)

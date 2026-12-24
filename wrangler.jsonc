@@ -1,0 +1,7 @@
+{
+  // The public site: static files only. Deployed by .github/workflows/update.yml.
+  "name": "senate-floor",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./site" },
+  "routes": [{ "pattern": "floor.bxscr.com", "custom_domain": true }]
+}

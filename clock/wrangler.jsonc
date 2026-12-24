@@ -1,0 +1,14 @@
+{
+  // Runs every minute on Cloudflare and starts the GitHub update only when something is due.
+  "name": "senate-floor-clock",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "workers_dev": false,
+  "triggers": { "crons": ["* * * * *"] },
+  "vars": {
+    "SITE": "https://floor.bxscr.com"
+  }
+  // REPO is filled in by .github/workflows/clock.yml.
+  // GITHUB_TOKEN is a secret: set it in the Cloudflare dashboard, never here.
+}

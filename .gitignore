@@ -1,0 +1,9 @@
+cache/
+__pycache__/
+.wrangler/
+node_modules/
+.dev.vars
+.env
+.DS_Store
+site/data.json
+site/status.json

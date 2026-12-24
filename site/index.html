@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Senate floor tracker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Bills and nominations on the U.S. Senate floor, with each cloture petition followed from filing to ripening to vote.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <div class="mast">
+      <h1>Senate floor tracker</h1>
+      <p id="stamp"></p>
+    </div>
+    <div class="headline">
+      <p id="state"></p>
+      <p id="substate"></p>
+    </div>
+    <div class="dial">
+      <div class="dialbar">
+        <button id="prev" type="button" aria-label="Previous session day">←</button>
+        <label for="date">Floor as of</label>
+        <input type="date" id="date">
+        <button id="next" type="button" aria-label="Next session day">→</button>
+        <button id="today" type="button">Today</button>
+        <button id="busy" type="button">Show a busy day</button>
+      </div>
+      <ol id="strip" aria-label="Session days"></ol>
+    </div>
+    <label id="past" hidden>Session <select id="session"></select></label>
+  </div>
+</header>
+<section class="band tools" aria-label="Filters">
+  <div class="wrap">
+    <div class="row">
+      <input type="search" id="q" placeholder="Search bill, nominee or topic" aria-label="Search">
+      <label class="sel">Show items active in the last
+        <select id="win">
+          <option value="5">5 session days</option>
+          <option value="10">10 session days</option>
+          <option value="30">30 session days</option>
+          <option value="0">whole session</option>
+        </select></label>
+    </div>
+    <div class="chips" id="kinds" role="group" aria-label="Type of item"></div>
+    <div class="chips" id="tags" role="group" aria-label="Tags"></div>
+  </div>
+</section>
+<main class="band"><section class="wrap" id="feed" aria-label="Floor log" hidden></section><div class="wrap" id="board"><p class="empty">Loading floor records…</p></div></main>
+<footer class="band"><div class="wrap">
+  <h2>How ripening is counted</h2>
+  <p>Under Rule XXII, a cloture petition is voted on one hour after the Senate meets on the second calendar day it sits after filing. The day in between is the intervening day. Any day the Senate convenes counts, including pro forma sessions. The Senate often moves these votes by unanimous consent, so an actual vote can come earlier or later than the ripening time.</p>
+  <p>Cloture on legislation takes 60 votes; on nominations, a simple majority. After cloture, debate is capped at 30 hours, or 2 hours for most nominations below cabinet and circuit court level.</p>
+  <p>Built from public records on <a href="https://www.senate.gov/legislative/floor_activity_pail.htm">senate.gov</a>: the convening schedule, cloture table, roll call votes and daily floor activity. While the Senate sits, new petitions, votes and schedule changes come from the running log kept by the <a href="https://www.dailypress.senate.gov/">Senate Daily Press Gallery</a>. Those entries are typed live and can contain slips, so they are labelled until the official record replaces them. Announced votes also come from the <a href="https://www.democrats.senate.gov/floor">Senate Democratic floor office</a>. This is an unofficial site. Measures passed quickly by unanimous consent, with no cloture petition or roll call, are left out.</p>
+</div></footer>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
