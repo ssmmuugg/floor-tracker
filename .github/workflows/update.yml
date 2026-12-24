@@ -31,12 +31,14 @@ jobs:
         run: test -d cache/floor || tar -xzf history.tar.gz     # avoids hundreds of requests at once
       - name: Fetch records and rebuild the data
         run: python3 update.py
-      - name: Publish to Cloudflare
-        uses: cloudflare/wrangler-action@v3
+      - uses: actions/setup-node@v4
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy
+          node-version: 22
+      - name: Publish to Cloudflare
+        run: npx --yes wrangler@4.177.0 deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - name: Save history
         if: github.event.schedule == '13 9 * * 0'
         run: |
