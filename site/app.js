@@ -206,7 +206,7 @@
     const f = $('feed'); f.hidden = !log; if (!log) return;
     const rows = log.entries.filter(e => e.d <= asOf).reverse(), pick = allLog ? rows : rows.filter(e => KEY.test(e.x) && !TALK.test(e.x)), n = moreLog ? pick.length : 5;
     const now = log.d === today || (asOf === today && data.days.some(d => d.d === log.d && !d.close));
-    f.innerHTML = `<div class="feedhead"><h2>${now ? 'Today on the floor' : (asOf === today ? 'Last sitting, ' : 'Floor log, ') + wday(log.d)}</h2>
+    f.innerHTML = `<div class="feedhead"><h2>${now ? 'Today on the floor' : (asOf === today ? 'Last session, ' : 'Floor log, ') + wday(log.d)}</h2>
       <button type="button" id="alllog" aria-pressed="${allLog}">Include speeches</button></div>
       ${pick.length ? `<ul class="log feedlog">${pick.slice(0, n).map(e => `<li><time datetime="${e.d}T${e.t}">${e.d !== log.d ? short(e.d) + ', ' : ''}${clock(e.t)}</time><span>${esc(e.x)}${e.more.length ? `<details><summary>Details</summary>${e.more.map(m => `<p>${esc(m)}</p>`).join('')}</details>` : ''}</span></li>`).join('')}</ul>` : '<p>Nothing logged yet.</p>'}
       <p class="links">${pick.length > 5 ? `<button type="button" id="morelog">${moreLog ? 'Show fewer' : `Show all ${pick.length} entries`}</button>` : ''}<a href="${web(log.url)}">Senate Press Gallery log</a></p>`;
