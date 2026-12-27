@@ -695,8 +695,17 @@ def main():
         'sits': [x['d'] for x in data['days'][-1:] + data['future'] if not x.get('pf')]})
     for p in gallery:
         write(os.path.join(site, 'log', p['d'] + '.json'), p)
-    for out in (os.path.join(site, f'data-{name}.json'), OUT):
-        write(out, data)
+    write(OUT, data)
+    # The committed copy changes only when the records do, not on every check; a new timestamp
+    # alone would make the copies on GitHub and on this machine conflict.
+    archive = os.path.join(site, f'data-{name}.json')
+    try:
+        with open(archive, encoding='utf-8') as f:
+            same = {**json.load(f), 'generated': ''} == {**data, 'generated': ''}
+    except (OSError, ValueError):
+        same = False
+    if not same:
+        write(archive, data)
     print(f"{len(data['items'])} items, {sum(len(i['mot']) for i in data['items'])} cloture motions, "
           f"{len(votes)} votes, {len(days)} session days, {len(posts)} schedule posts, {len(gallery)} floor logs -> {OUT}")
 

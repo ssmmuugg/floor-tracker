@@ -124,7 +124,7 @@
     const w = live && data.voting && v.items.find(x => x.it.id === data.voting.id);
     let s = w ? `Voting now: ${data.voting.clo ? 'cloture on ' : ''}${w.it.name}` : pend.length ? `${plural(pend.length, 'cloture petition')} waiting for a vote` : 'No cloture petitions pending';
     $('state').textContent = s;
-    const met = sess && !sess.close ? 'The Senate is in session now.' : rec && rec.past ? (rec.pf ? 'The Senate held a pro forma session with no business.' : stop(`The Senate met${live ? ' today' : ''}, convening at ${clock(rec.open)}`)) : data.days.some(d => d.d < asOf && d.close && d.close.slice(0, 10) >= asOf) ? 'The previous day’s session ran past midnight.' : 'The Senate did not sit.';
+    const met = sess && !sess.close ? 'The Senate is in session now.' : rec && rec.past ? (rec.pf ? 'The Senate held a pro forma session with no business.' : stop(`The Senate met${live ? ' today' : ''}, convening at ${clock(rec.open)}`)) : data.days.some(d => d.d < asOf && d.close && d.close.slice(0, 10) >= asOf) ? 'The previous day’s session ran past midnight.' : 'The Senate was not in session.';
     const byDay = {}; pend.forEach(x => { const p = x.pending; if (p.phase !== 'ripe') byDay[p.clock.ripe] = (byDay[p.clock.ripe] || 0) + 1; });
     const rip = Object.keys(byDay).sort().map(d => `${byDay[d]} ${byDay[d] === 1 ? 'ripens' : 'ripen'} ${wday(d)}`).join(', ');
     $('substate').textContent = `${met} Next convenes ${stop(nextTxt)}${rip ? ' ' + rip + '.' : ''}` + (live && !pend.length && !working && !(sess && !sess.close) ? ' No legislative business is scheduled. Pick an earlier day to replay the floor.' : '');
