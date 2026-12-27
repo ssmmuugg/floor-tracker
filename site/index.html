@@ -39,16 +39,34 @@
   <div class="wrap">
     <div class="row">
       <input type="search" id="q" placeholder="Search bill, nominee or topic" aria-label="Search">
-      <label class="sel">Show items active in the last
-        <select id="win">
-          <option value="5">5 session days</option>
-          <option value="10">10 session days</option>
-          <option value="30">30 session days</option>
-          <option value="0">whole session</option>
-        </select></label>
     </div>
-    <div class="chips" id="kinds" role="group" aria-label="Type of item"></div>
-    <div class="chips" id="tags" role="group" aria-label="Tags"></div>
+    <div class="filterbar">
+      <button type="button" id="filters" aria-expanded="false" aria-controls="panel">Filters</button>
+      <span id="active" class="chips" role="group" aria-label="Filters in use"></span>
+      <p id="count" role="status"></p>
+    </div>
+    <div id="panel" inert><div class="inner">
+      <div class="row">
+        <label class="sel">Show items active in the last
+          <select id="win">
+            <option value="5">5 session days</option>
+            <option value="10">10 session days</option>
+            <option value="30">30 session days</option>
+            <option value="0">whole session</option>
+          </select></label>
+        <label class="sel">Group by
+          <select id="group">
+            <option value="status">status</option>
+            <option value="cmte">committee</option>
+          </select></label>
+      </div>
+      <p class="chiplabel" id="kindlabel">Type of item</p>
+      <div class="chips" id="kinds" role="group" aria-labelledby="kindlabel"></div>
+      <p class="chiplabel" id="taglabel">Status</p>
+      <div class="chips" id="tags" role="group" aria-labelledby="taglabel"></div>
+      <p class="chiplabel" id="cmtelabel">Committee of jurisdiction</p>
+      <div class="chips" id="cmtes" role="group" aria-labelledby="cmtelabel"></div>
+    </div></div>
   </div>
 </section>
 <main class="band"><section class="wrap" id="feed" aria-label="Floor log" hidden></section><div class="wrap" id="board"><p class="empty">Loading floor records…</p></div></main>

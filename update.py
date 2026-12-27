@@ -12,6 +12,7 @@ Sources
   floor_activity/*.xml      daily floor actions (voice votes, unanimous consent, motions made)
   <year>_schedule.xml       tentative recess calendar
   democrats.senate.gov      nightly "Schedule for ..." posts with the next day's votes
+  govinfo.gov, nominations  committee referrals (see committees.py)
   dailypress.senate.gov     the Press Gallery's running floor log, typed as things happen (see press.py)
 """
 import concurrent.futures as cf
@@ -27,6 +28,7 @@ import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 
+import committees
 import press
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -678,6 +680,10 @@ def main():
 
     data = build(congress, session, days, nxt, motions, votes, floor, recess, posts, gallery[-PRESS_LIVE:],
                  now_eastern().date().isoformat())
+    try:
+        committees.tag(data['items'], congress, cached, os.path.join(CACHE, 'committees.json'))
+    except Exception as e:                  # a nicety: never let it hold up the floor records
+        print('  ! committees not tagged:', repr(e), file=sys.stderr)
     # data.json is the current session; each session also keeps its own file so it can still be replayed.
     site, name = os.path.dirname(OUT), f'{congress}-{session}'
     old = {m[1] for m in (re.match(r'data-(\d+-\d)\.json$', f) for f in os.listdir(site)) if m}

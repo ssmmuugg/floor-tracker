@@ -10,12 +10,15 @@ Needs only Python 3.9+. No packages, no API keys.
 | --- | --- |
 | `update.py` | Downloads Senate records and writes `site/data.json`. Facts only. |
 | `press.py` | Reads the Senate Daily Press Gallery's running log and fills in what senate.gov has not posted yet. |
+| `committees.py` | Committee of jurisdiction for each item. Corrections go in its `BY_HAND` table. |
 | `serve.py` | Local web server plus the refresh loop. |
 | `site/engine.js` | Session calendar, ripening, status, path and tags, computed as of any date. |
 | `site/app.js`, `style.css`, `index.html` | The page. |
 | `tests/run.sh` | Engine checks, a backtest of the ripening rule, midday snapshots, and `holdout.py`, which rebuilds every 2026 sitting from the Press Gallery log alone and compares it with the official record. |
 
 **Live layer.** On sitting days the Press Gallery log is checked about every 45 to 60 seconds, the cloture table, roll calls and convening times every 4 minutes, floor activity and schedule posts every 15. Official records always win: a log entry is used only until senate.gov has the same event, and carries `src: "press"` until then. To see a past day as it stood at a given minute: `python3 tests/midday.py 2026-12-16T15:20 /some/new/folder`, then serve that folder.
+
+**Committees.** Official Senate referrals are used where published (GovInfo for measures, senate.gov for nominations). senate.gov drops the referral once a nominee is confirmed, so those are matched by agency. Bills never referred in the Senate, or whose text was replaced, are matched by subject in `BY_HAND`; a new legislative vehicle shows no committee until it is added there.
 
 **Hosting.** Two free pieces:
 

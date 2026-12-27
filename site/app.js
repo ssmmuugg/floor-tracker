@@ -8,6 +8,14 @@
   const KINDS = { bill: ['Bill', 'Bills'], nomination: ['Nomination', 'Nominations'], enbloc: ['En bloc nominations', 'En bloc packages'], resolution: ['Resolution', 'Resolutions'] };
   const TAGS = [['await', 'Awaiting cloture vote'], ['sched', 'Vote scheduled'], ['filed', 'Cloture filed'], ['invoked', 'Cloture invoked'],
     ['passed', 'Passed or confirmed'], ['failed', 'Failed'], ['withdrawn', 'Petition withdrawn'], ['nocloture', 'No cloture filed'], ['idle', 'No recent activity']];
+  const CMTE = { AF: ['Agriculture', 'Agriculture, Nutrition, and Forestry'], AP: ['Appropriations', 'Appropriations'], AS: ['Armed Services', 'Armed Services'],
+    BK: ['Banking', 'Banking, Housing, and Urban Affairs'], BU: ['Budget', 'the Budget'], CM: ['Commerce', 'Commerce, Science, and Transportation'],
+    EG: ['Energy', 'Energy and Natural Resources'], EV: ['Environment', 'Environment and Public Works'], FI: ['Finance', 'Finance'], FR: ['Foreign Relations', 'Foreign Relations'],
+    HR: ['HELP', 'Health, Education, Labor, and Pensions'], GA: ['Homeland Security', 'Homeland Security and Governmental Affairs'], IA: ['Indian Affairs', 'Indian Affairs'],
+    IN: ['Intelligence', 'Intelligence'], JU: ['Judiciary', 'the Judiciary'], RA: ['Rules', 'Rules and Administration'], SB: ['Small Business', 'Small Business and Entrepreneurship'], VA: ["Veterans' Affairs", "Veterans' Affairs"] };
+  const HOW = { agency: 'Matched by agency; senate.gov drops the referral after confirmation.', subject: 'Matched by subject. The bill was not referred in the Senate, or its text was replaced.',
+    house: 'Not referred in the Senate. Matched from the House committee.' };
+  const cmtes = it => (it.cmte || []).filter(c => CMTE[c]);
   const GROUPS = [
     ['await', 'Awaiting a cloture vote', 'A petition is filed and the clock is running.'],
     ['post', 'Cloture invoked, final vote ahead', 'Debate is capped. The next vote is on the question itself.'],
@@ -16,7 +24,7 @@
     ['passed', 'Passed or confirmed', '']];
 
   let current, picked = '', data, asOf, today, open = new Set();
-  const on = { kind: new Set(), tag: new Set() };
+  const on = { kind: new Set(), tag: new Set(), cmte: new Set() };
 
   const day = d => { const [y, m, n] = d.split('-').map(Number); return { y, m: MON[m - 1], n, w: DOW[new Date(Date.UTC(y, m - 1, n)).getUTCDay()] }; };
   const short = d => { const x = day(d); return `${x.m} ${x.n}`; };
@@ -57,11 +65,16 @@
     return `<article class="card ${i.kind} ${x.status.code}${o ? ' exp' : ''}">
       <div class="side">${i.kind === 'nomination' ? `<span class="face" aria-hidden="true">${esc(initials(i.name))}</span>` : ''}<span>${KINDS[i.kind][0]}</span><b>${esc(i.num)}</b></div>
       <button class="head" type="button" data-open="${esc(i.id)}" aria-expanded="${o}">
-        <span class="line"><span><span class="name">${esc(i.name)}</span>${descHTML(i)}</span><span class="more">${o ? 'Close' : 'Full path'}</span></span>
+        <span class="line"><span><span class="name">${esc(i.name)}</span>${descHTML(i)}${cmteHTML(i)}</span><span class="more">${o ? 'Close' : 'Full path'}</span></span>
         ${statusHTML(x)}
         <span class="mini" role="img" aria-label="${esc(x.path.map(p => p.label + ': ' + SAY[p.state]).join('; '))}">${x.path.map(p => `<i class="${p.state}"></i>`).join('')}</span>
         ${x.status.code === 'await' ? clockHTML(x.status.pet) : ''}
       </button>${o ? bodyHTML(x) : ''}</article>`;
+  }
+
+  function cmteHTML(i) {
+    const c = cmtes(i);
+    return c.length ? `<span class="cmte">${c.length > 3 ? `${c.length} committees` : c.map(k => CMTE[k][0]).join(', ')}</span>` : '';
   }
 
   function descHTML(i) {
@@ -105,9 +118,10 @@
       ${x.pets.length ? `<h3>Cloture petitions (${need} to invoke)</h3><div class="scroll"><table class="stack"><thead><tr><th>Question</th><th>Filed</th><th>Intervening day</th><th>Ripens</th><th>Result</th></tr></thead><tbody>${x.pets.map(petRow).join('')}</tbody></table></div>` : ''}
       ${x.status.sched ? `<h3>Announced schedule</h3>${[...new Set(x.status.sched.map(s => s.x))].map(t => `<p>${esc(t)}</p>`).join('')}` : ''}
       <h3>Floor log</h3>${logHTML(x)}
-      ${n.length ? `<h3>Nominees in the package</h3><ul class="names">${n.map(([a, b]) => `<li>${esc(a)} <small>${esc(b)}</small></li>`).join('')}</ul>` : ''}
+      ${n.length ? `<h3>Nominees in the package</h3><ul class="names">${n.map(([a, b, c]) => `<li>${esc(a)} <small>${[b, ...(c || '').split(' ').filter(k => CMTE[k]).map(k => CMTE[k][0])].map(esc).join(', ')}</small></li>`).join('')}</ul>` : ''}
+      ${cmtes(i).length ? `<h3>Committee${cmtes(i).length > 1 ? 's' : ''} of jurisdiction</h3><p>${cmtes(i).length > 3 ? 'Each nominee’s committee is listed above.' : cmtes(i).map(k => esc(CMTE[k][1].replace(/^the /, ''))).join('; ')}${HOW[i.cmteBy] ? ` <small>${HOW[i.cmteBy]}</small>` : ''}</p>` : ''}
       <p class="links"><a href="${web(i.url)}">View on Congress.gov</a>${x.status.sched ? `<a href="${web(x.status.sched[0].url)}">Schedule notice</a>` : ''}${i.sponsor ? `<span>Sponsor: ${esc(i.sponsor)}</span>` : ''}</p>
-      <div class="tagline">${TAGS.filter(t => x.tags[t[0]]).map(t => `<button type="button" data-tag="${t[0]}">${t[1]}</button>`).join('')}</div></div>`;
+      <div class="tagline">${TAGS.filter(t => x.tags[t[0]]).map(t => `<button type="button" data-tag="${t[0]}">${t[1]}</button>`).join('')}${cmtes(i).map(k => `<button type="button" data-cmte="${k}">${CMTE[k][0]}</button>`).join('')}</div></div>`;
   }
 
   function stamp() {
@@ -173,16 +187,30 @@
     const squash = s => s.toLowerCase().replace(/[\s.]/g, '');
     const inWin = v.items.filter(x => (x.last >= floor || x.status.code === 'await' || x.status.sched || on.tag.has('idle')) &&
       (!q || (x.it.name + ' ' + x.it.desc + ' ' + (x.it.nominees || []).map(n => n[0]).join(' ')).toLowerCase().includes(q) || squash(x.it.num).startsWith(squash(q))));
-    const okKind = x => !on.kind.size || on.kind.has(x.it.kind), okTag = x => [...on.tag].every(t => x.tags[t]);
-    const kindPool = inWin.filter(okTag), pool = inWin.filter(okKind), list = pool.filter(okTag);
+    const okKind = x => !on.kind.size || on.kind.has(x.it.kind), okTag = x => [...on.tag].every(t => x.tags[t]),
+      okCmte = x => !on.cmte.size || cmtes(x.it).some(c => on.cmte.has(c));
+    const kindPool = inWin.filter(okTag).filter(okCmte), cmtePool = inWin.filter(okKind).filter(okTag), list = cmtePool.filter(okCmte);
     const chip = (attr, id, label, n, sel, cls) => `<button type="button" class="${cls || ''}" id="${attr}-${id}" data-${attr}="${id}" aria-pressed="${sel}">${label}<i>${n}</i></button>`;
     $('kinds').innerHTML = Object.keys(KINDS).map(k => chip('kind', k, KINDS[k][1], kindPool.filter(x => x.it.kind === k).length, on.kind.has(k), k)).join('');
-    $('tags').innerHTML = TAGS.map(([t, l]) => chip('tag', t, l, list.filter(x => x.tags[t]).length, on.tag.has(t))).join('') +
-      (on.tag.size || on.kind.size || q ? '<button type="button" id="clear" data-clear>Clear filters</button>' : '');
-    $('board').innerHTML = GROUPS.map(([code, title, sub]) => {
-      const g = list.filter(x => x.status.code === code);
+    const nc = c => cmtePool.filter(x => cmtes(x.it).includes(c)).length;
+    $('cmtes').innerHTML = Object.keys(CMTE).sort((a, b) => CMTE[a][0].localeCompare(CMTE[b][0])).filter(c => nc(c) || on.cmte.has(c)).map(c => chip('cmte', c, CMTE[c][0], nc(c), on.cmte.has(c))).join('');
+    $('cmtes').hidden = $('cmtelabel').hidden = !$('cmtes').innerHTML;
+    $('tags').innerHTML = TAGS.map(([t, l]) => chip('tag', t, l, list.filter(x => x.tags[t]).length, on.tag.has(t))).join('');
+    // What is switched on stays visible, and removable, while the panel is closed.
+    const used = [...[...on.kind].map(k => ['kind', k, KINDS[k][1]]), ...[...on.tag].map(k => ['tag', k, TAGS.find(t => t[0] === k)[1]]), ...[...on.cmte].map(k => ['cmte', k, CMTE[k][0]])];
+    $('active').innerHTML = used.map(([a, k, l]) => `<button type="button" data-${a}="${k}" data-used aria-label="Remove filter: ${l}">${l}<i aria-hidden="true">×</i></button>`).join('') +
+      (used.length || q ? '<button type="button" class="clear" data-clear data-used>Clear all</button>' : '');
+    $('count').textContent = plural(list.length, 'item') + (win ? ` active in the last ${win} session days` : ' this session');
+    const byCmte = $('group').value === 'cmte', rank = x => GROUPS.findIndex(g => g[0] === x.status.code);
+    // Grouped by committee, an item with two or three committees shows under each; packages get their own section.
+    const wide = x => cmtes(x.it).length > 3, sets = !byCmte ? GROUPS.map(g => [...g, x => x.status.code === g[0]])
+      : [...Object.keys(CMTE).sort((a, b) => CMTE[a][0].localeCompare(CMTE[b][0])).filter(c => !on.cmte.size || on.cmte.has(c)).map(c => [c, CMTE[c][0], '', x => !wide(x) && cmtes(x.it).includes(c)]),
+        ['', 'Several committees', 'Packages of nominees from different agencies.', wide], ['', 'No committee', '', x => !cmtes(x.it).length]];
+    $('board').innerHTML = sets.map(([code, title, sub, test]) => {
+      const g = list.filter(test);
       if (!g.length) return '';
-      g.sort((a, b) => code === 'await' ? (a.pending.clock.ripe + (a.it.kind === 'nomination')).localeCompare(b.pending.clock.ripe + (b.it.kind === 'nomination')) : b.last.localeCompare(a.last));
+      if (byCmte) g.sort((a, b) => rank(a) - rank(b) || b.last.localeCompare(a.last));
+      else g.sort((a, b) => code === 'await' ? (a.pending.clock.ripe + (a.it.kind === 'nomination')).localeCompare(b.pending.clock.ripe + (b.it.kind === 'nomination')) : b.last.localeCompare(a.last));
       return `<section class="group"><h2>${title} <span>${g.length}</span></h2>${sub ? `<p>${sub}</p>` : ''}${g.map(cardHTML).join('')}</section>`;
     }).join('') || '<p class="empty">Nothing matches. Clear a filter or widen the range of session days.</p>';
     const h = asOf === today ? '' : '#' + asOf;
@@ -223,20 +251,22 @@
   document.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || !data) return;
     const s = b.dataset, id = b.id;
+    if (id === 'filters') { const o = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', o); $('panel').inert = !o; return; }
     if (id === 'alllog' || id === 'morelog') { if (id === 'alllog') allLog = !allLog; else moreLog = !moreLog; drawLog(); $(id)?.focus({ preventScroll: true }); return; }
     if (s.open) flip(open, s.open); else if (s.day) return go(s.day);
-    else if (s.kind) flip(on.kind, s.kind); else if (s.tag) flip(on.tag, s.tag);
-    else if ('clear' in s) { on.kind.clear(); on.tag.clear(); $('q').value = ''; }
+    else if (s.kind) flip(on.kind, s.kind); else if (s.tag) flip(on.tag, s.tag); else if (s.cmte) flip(on.cmte, s.cmte);
+    else if ('clear' in s) { on.kind.clear(); on.tag.clear(); on.cmte.clear(); $('q').value = ''; }
     else if (id === 'today') return go(today); else if (id === 'busy') return go(busiest());
     else if (id === 'prev') return go(shown(Engine.calendar(data)).filter(d => d.d < asOf).pop().d);
     else if (id === 'next') return go(shown(Engine.calendar(data)).find(d => d.d > asOf).d);
     else return;
     render();
-    const again = s.open ? document.querySelector(`[data-open="${CSS.escape(s.open)}"]`) : id && $(id);
+    const again = 'used' in s ? $('filters') : s.open ? document.querySelector(`[data-open="${CSS.escape(s.open)}"]`) : id && $(id);
     if (again) again.focus({ preventScroll: true });
   });
   $('q').addEventListener('input', () => data && render());
   $('win').addEventListener('change', () => data && render());
+  $('group').addEventListener('change', () => data && render());
   $('date').addEventListener('change', e => e.target.value && go(e.target.value));
   addEventListener('hashchange', () => data && go(location.hash.slice(1) || today));
 
